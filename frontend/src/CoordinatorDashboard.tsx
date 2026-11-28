@@ -1,0 +1,350 @@
+import { useEffect, useState, type FormEvent } from "react";
+import {
+    createJobDrive,
+    getCoordinatorApplications,
+    getCoordinatorDrives,
+    updateApplicationStatus,
+    type ApplicationStatus,
+    type JobDrive,
+    type NewJobDrive,
+    type StudentApplication,
+} from "./api";
+
+export function CoordinatorDashboard() {
+    const [drives, setDrives] = useState<JobDrive[]>([]);
+    const [applications, setApplications] = useState<StudentApplication[]>([]);
+    const [isUpdatingApplication, setIsUpdatingApplication] = useState<number | null>(null);
+    const [isLoading, setIsLoading] = useState(true);
+    const [isSaving, setIsSaving] = useState(false);
+    const [error, setError] = useState("");
+    const [message, setMessage] = useState("");
+
+    const [companyName, setCompanyName] = useState("");
+    const [roleTitle, setRoleTitle] = useState("");
+    const [description, setDescription] = useState("");
+    const [minimumCgpa, setMinimumCgpa] = useState("7.00");
+    const [branches, setBranches] = useState("");
+    const [graduationYears, setGraduationYears] = useState("");
+    const [maxBacklogs, setMaxBacklogs] = useState("0");
+    const [deadline, setDeadline] = useState("");
+
+    useEffect(() => {
+        let active = true;
+
+        Promise.all([getCoordinatorDrives(), getCoordinatorApplications()])
+            .then(([driveResults, applicationResults]) => {
+                if (active) {
+                    setDrives(driveResults);
+                    setApplications(applicationResults);
+                }
+            })
+            .catch((loadError: unknown) => {
+                if (active) {
+                    setError(
+                        loadError instanceof Error
+                            ? loadError.message
+                            : "Could not load coordinator dashboard.",
+                    );
+                }
+            })
+            .finally(() => {
+                if (active) setIsLoading(false);
+            });
+
+        return () => {
+            active = false;
+        };
+    }, []);
+
+    async function handleApplicationStatusChange(
+        applicationId: number,
+        newStatus: ApplicationStatus,
+    ) {
+        setError("");
+        setMessage("");
+        setIsUpdatingApplication(applicationId);
+
+        try {
+            const updatedApplication = await updateApplicationStatus(
+                applicationId,
+                newStatus,
+            );
+            setApplications((current) =>
+                current.map((application) =>
+                    application.id === applicationId
+                        ? updatedApplication
+                        : application,
+                ),
+            );
+            setMessage(
+                `Application status updated to ${updatedApplication.status_display}.`,
+            );
+        } catch (updateError: unknown) {
+            setError(
+                updateError instanceof Error
+                    ? updateError.message
+                    : "Could not update application status.",
+            );
+            const refreshedApplications = await getCoordinatorApplications();
+            setApplications(refreshedApplications);
+        } finally {
+            setIsUpdatingApplication(null);
+        }
+    }
+
+    async function handleCreateDrive(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        setError("");
+        setMessage("");
+        setIsSaving(true);
+
+        const newDrive: NewJobDrive = {
+            company_name: companyName.trim(),
+            role_title: roleTitle.trim(),
+            description: description.trim(),
+            minimum_cgpa: minimumCgpa,
+            eligible_branches: branches
+                .split(",")
+                .map((value) => value.trim())
+                .filter(Boolean),
+            eligible_graduation_years: graduationYears
+                .split(",")
+                .map((value) => Number(value.trim()))
+                .filter((value) => Number.isInteger(value) && value > 0),
+            max_active_backlogs: Number(maxBacklogs),
+            application_deadline: new Date(deadline).toISOString(),
+        };
+
+        try {
+            const createdDrive = await createJobDrive(newDrive);
+            setDrives((current) =>
+                [...current, createdDrive].sort(
+                    (a, b) =>
+                        new Date(a.application_deadline).getTime() -
+                        new Date(b.application_deadline).getTime(),
+                ),
+            );
+            setCompanyName("");
+            setRoleTitle("");
+            setDescription("");
+            setMinimumCgpa("7.00");
+            setBranches("");
+            setGraduationYears("");
+            setMaxBacklogs("0");
+            setDeadline("");
+            setMessage("Drive created successfully.");
+        } catch (saveError: unknown) {
+            setError(
+                saveError instanceof Error
+                    ? saveError.message
+                    : "Could not create drive.",
+            );
+        } finally {
+            setIsSaving(false);
+        }
+    }
+
+    return (
+        <section className="coordinator-dashboard">
+            <div className="section-heading">
+                <div>
+                    <p className="eyebrow">Coordinator workspace</p>
+                    <h2>Manage placement drives</h2>
+                    <p>Create a drive and set its eligibility rules.</p>
+                </div>
+            </div>
+
+            {error && <p className="error-message" role="alert">{error}</p>}
+            {message && <p className="eligible-message" role="status">{message}</p>}
+
+            <section className="drive-form-card">
+                <h3>Create a drive</h3>
+
+                <form onSubmit={handleCreateDrive}>
+                    <label htmlFor="company-name">Company name</label>
+                    <input
+                        id="company-name"
+                        value={companyName}
+                        onChange={(event) => setCompanyName(event.target.value)}
+                        required
+                    />
+
+                    <label htmlFor="role-title">Job role</label>
+                    <input
+                        id="role-title"
+                        value={roleTitle}
+                        onChange={(event) => setRoleTitle(event.target.value)}
+                        required
+                    />
+
+                    <label htmlFor="drive-description">Description</label>
+                    <textarea
+                        id="drive-description"
+                        value={description}
+                        onChange={(event) => setDescription(event.target.value)}
+                        rows={3}
+                    />
+
+                    <label htmlFor="minimum-cgpa">Minimum CGPA</label>
+                    <input
+                        id="minimum-cgpa"
+                        type="number"
+                        min="0"
+                        max="10"
+                        step="0.01"
+                        value={minimumCgpa}
+                        onChange={(event) => setMinimumCgpa(event.target.value)}
+                        required
+                    />
+
+                    <label htmlFor="eligible-branches">
+                        Eligible branches (comma separated; blank means all)
+                    </label>
+                    <input
+                        id="eligible-branches"
+                        value={branches}
+                        onChange={(event) => setBranches(event.target.value)}
+                        placeholder="Computer Science, Information Technology"
+                    />
+
+                    <label htmlFor="graduation-years">
+                        Graduation years (comma separated; blank means all)
+                    </label>
+                    <input
+                        id="graduation-years"
+                        value={graduationYears}
+                        onChange={(event) => setGraduationYears(event.target.value)}
+                        placeholder="2027, 2028"
+                    />
+
+                    <label htmlFor="max-backlogs">Maximum active backlogs</label>
+                    <input
+                        id="max-backlogs"
+                        type="number"
+                        min="0"
+                        value={maxBacklogs}
+                        onChange={(event) => setMaxBacklogs(event.target.value)}
+                        required
+                    />
+
+                    <label htmlFor="application-deadline">Application deadline</label>
+                    <input
+                        id="application-deadline"
+                        type="datetime-local"
+                        value={deadline}
+                        onChange={(event) => setDeadline(event.target.value)}
+                        required
+                    />
+
+                    <button className="primary-button" disabled={isSaving}>
+                        {isSaving ? "Creating…" : "Create drive"}
+                    </button>
+                </form>
+            </section>
+
+            <section className="coordinator-drive-list">
+                <h3>Current drives</h3>
+
+                {isLoading && <p>Loading drives…</p>}
+                {!isLoading && drives.length === 0 && !error && (
+                    <p>No drives yet. Create the first one above.</p>
+                )}
+
+                <div className="drive-grid">
+                    {drives.map((drive) => (
+                        <article className="drive-card" key={drive.id}>
+                            <p className="eyebrow">{drive.company_name}</p>
+                            <h3>{drive.role_title}</h3>
+                            {drive.description && <p>{drive.description}</p>}
+                            <p className="drive-criteria">
+                                Minimum CGPA {drive.minimum_cgpa} · Up to{" "}
+                                {drive.max_active_backlogs} backlogs
+                            </p>
+                            <p className="drive-criteria">
+                                Branches:{" "}
+                                {drive.eligible_branches.length
+                                    ? drive.eligible_branches.join(", ")
+                                    : "All"}
+                            </p>
+                            <p className="deadline">
+                                Deadline:{" "}
+                                {new Date(
+                                    drive.application_deadline,
+                                ).toLocaleString()}
+                            </p>
+                            <span
+                                className={
+                                    drive.is_open
+                                        ? "eligibility-badge eligible"
+                                        : "eligibility-badge not-eligible"
+                                }
+                            >
+                                {drive.is_open ? "Open" : "Closed"}
+                            </span>
+                        </article>
+                    ))}
+                </div>
+            </section>
+            <section className="coordinator-drive-list">
+                <h3>Applicants</h3>
+
+                {isLoading && <p>Loading applicants…</p>}
+                {!isLoading && applications.length === 0 && (
+                    <p>Abhi kisi drive par application nahi aayi.</p>
+                )}
+
+                <div className="application-list">
+                    {applications.map((application) => (
+                        <article className="application-row" key={application.id}>
+                            <div>
+                                <strong>{application.student_username}</strong>
+                                <p>
+                                    {application.drive_company} · {application.role_title}
+                                </p>
+                                <span className="application-status">
+                                    {application.status_display}
+                                </span>
+                            </div>
+
+                            <select
+                                aria-label={`Update ${application.student_username}'s application`}
+                                value={application.status}
+                                disabled={isUpdatingApplication === application.id}
+                                onChange={(event) =>
+                                    void handleApplicationStatusChange(
+                                        application.id,
+                                        event.target.value as ApplicationStatus,
+                                    )
+                                }
+                            >
+                                <option value={application.status}>
+                                    {application.status_display}
+                                </option>
+                                {(
+                                    {
+                                        applied: ["shortlisted", "rejected", "withdrawn"],
+                                        shortlisted: [
+                                            "test",
+                                            "interview",
+                                            "rejected",
+                                            "withdrawn",
+                                        ],
+                                        test: ["interview", "rejected", "withdrawn"],
+                                        interview: ["offer", "rejected", "withdrawn"],
+                                        offer: [],
+                                        rejected: [],
+                                        withdrawn: [],
+                                    }[application.status] as ApplicationStatus[]
+                                ).map((status) => (
+                                    <option value={status} key={status}>
+                                        {status.charAt(0).toUpperCase() + status.slice(1)}
+                                    </option>
+                                ))}
+                            </select>
+                        </article>
+                    ))}
+                </div>
+            </section>
+        </section>
+    );
+}

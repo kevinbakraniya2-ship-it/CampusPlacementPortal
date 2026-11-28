@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Private settings
+.env
+
+# Frontend packages and build output
+node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Django generated files
+backend/staticfiles/
+backend/media/

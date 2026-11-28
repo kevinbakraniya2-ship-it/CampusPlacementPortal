@@ -1,0 +1,442 @@
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
+  color: #17233a;
+  background: #f3f6fb;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  display: block;
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background:
+    radial-gradient(circle at top left, #e8f0ff 0, transparent 32rem),
+    #f3f6fb;
+}
+
+#root {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.app-shell {
+  min-height: 100vh;
+  padding: 32px 20px;
+}
+
+.login-layout {
+  display: grid;
+  place-items: center;
+}
+
+.login-card,
+.welcome-card {
+  width: min(100%, 460px);
+  padding: 40px;
+  border: 1px solid #e3e9f2;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 24px 70px #263b5c14;
+}
+
+.eyebrow {
+  margin: 0 0 12px;
+  color: #315fc5;
+  font-size: 0.76rem;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 0;
+  color: #17233a;
+  font-size: clamp(2rem, 5vw, 2.7rem);
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+}
+
+.intro {
+  margin: 14px 0 30px;
+  color: #60708a;
+  line-height: 1.6;
+}
+
+form {
+  display: grid;
+  gap: 10px;
+}
+
+label {
+  margin-top: 8px;
+  color: #293750;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+input {
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid #ccd6e5;
+  border-radius: 10px;
+  outline: none;
+  background: #fff;
+  color: #17233a;
+}
+
+input:focus {
+  border-color: #3568d4;
+  box-shadow: 0 0 0 3px #3568d426;
+}
+
+.primary-button,
+.secondary-button {
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 700;
+  transition:
+    background 140ms ease,
+    transform 140ms ease;
+}
+
+.primary-button {
+  margin-top: 14px;
+  padding: 14px 18px;
+  background: #245bd2;
+  color: #fff;
+}
+
+.primary-button:hover {
+  background: #194bb8;
+  transform: translateY(-1px);
+}
+
+.primary-button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.error-message {
+  margin: 8px 0 0;
+  color: #b42318;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.app-header {
+  display: flex;
+  width: min(100%, 1000px);
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 auto 36px;
+}
+
+.app-header strong {
+  color: #17233a;
+  font-size: 1.1rem;
+}
+
+.secondary-button {
+  padding: 10px 15px;
+  background: #e9eef7;
+  color: #263750;
+}
+
+.secondary-button:hover {
+  background: #dce5f3;
+}
+
+.welcome-card {
+  width: min(100%, 1000px);
+  margin: 0 auto;
+}
+
+.welcome-card>p:not(.eyebrow) {
+  color: #60708a;
+  line-height: 1.6;
+}
+
+.next-step {
+  margin-top: 28px;
+  padding: 16px;
+  border-radius: 12px;
+  background: #f1f5fc;
+}
+
+@media (max-width: 540px) {
+  .app-shell {
+    padding: 20px 14px;
+  }
+
+  .login-card,
+  .welcome-card {
+    padding: 28px 22px;
+    border-radius: 18px;
+  }
+
+  .app-header {
+    margin-bottom: 24px;
+  }
+}
+
+.student-dashboard {
+  width: min(100%, 1000px);
+  margin: 0 auto;
+}
+
+.section-heading {
+  margin-bottom: 24px;
+}
+
+.section-heading h2,
+.applications-section h2 {
+  margin: 0 0 8px;
+  color: #17233a;
+  font-size: clamp(1.6rem, 4vw, 2rem);
+}
+
+.section-heading>div>p:not(.eyebrow),
+.drive-card>p {
+  color: #60708a;
+  line-height: 1.6;
+}
+
+.profile-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-bottom: 24px;
+  padding: 16px 18px;
+  border: 1px solid #e3e9f2;
+  border-radius: 14px;
+  background: #fff;
+  color: #60708a;
+}
+
+.profile-summary strong {
+  color: #17233a;
+}
+
+.drive-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 18px;
+  margin-top: 18px;
+}
+
+.drive-card {
+  padding: 22px;
+  border: 1px solid #e3e9f2;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 12px 35px #263b5c0d;
+}
+
+.drive-card-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.drive-card h3 {
+  margin: 0;
+  color: #17233a;
+  font-size: 1.3rem;
+}
+
+.eligibility-badge,
+.application-status {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #eef2f8;
+  color: #46546a;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.eligibility-badge.eligible {
+  background: #e8f7ef;
+  color: #187344;
+}
+
+.eligibility-badge.not-eligible {
+  background: #fff0ef;
+  color: #b42318;
+}
+
+.drive-criteria,
+.deadline {
+  margin: 12px 0;
+  color: #60708a;
+  font-size: 0.93rem;
+  line-height: 1.5;
+}
+
+.eligibility-reasons {
+  padding-left: 20px;
+  color: #b42318;
+  line-height: 1.6;
+}
+
+.eligible-message {
+  margin: 12px 0;
+  color: #187344;
+  line-height: 1.5;
+}
+
+.apply-button {
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: #245bd2;
+  color: #fff;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.apply-button:hover:not(:disabled) {
+  background: #194bb8;
+}
+
+.apply-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.applications-section {
+  margin-top: 36px;
+  padding: 22px;
+  border: 1px solid #e3e9f2;
+  border-radius: 18px;
+  background: #fff;
+}
+
+.application-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.application-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 12px;
+  background: #f3f6fb;
+}
+
+.application-row p {
+  margin: 4px 0 0;
+  color: #60708a;
+}
+
+@media (max-width: 540px) {
+
+  .drive-card,
+  .applications-section {
+    padding: 18px;
+  }
+}
+
+.coordinator-dashboard {
+  width: min(100%, 1000px);
+  margin: 0 auto;
+}
+
+.drive-form-card {
+  margin: 22px 0 34px;
+  padding: 24px;
+  border: 1px solid #e3e9f2;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 12px 35px #263b5c0d;
+}
+
+.drive-form-card h3,
+.coordinator-drive-list>h3 {
+  margin: 0 0 18px;
+  color: #17233a;
+}
+
+.drive-form-card form {
+  display: grid;
+  gap: 10px;
+}
+
+.drive-form-card textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #ccd6e5;
+  border-radius: 10px;
+  font: inherit;
+  resize: vertical;
+}
+
+.coordinator-drive-list {
+  margin-top: 30px;
+}
+
+@media (max-width: 540px) {
+  .drive-form-card {
+    padding: 18px;
+  }
+}
+
+.status-history {
+  flex-basis: 100%;
+  margin-top: 10px;
+  color: #46546a;
+  font-size: 0.9rem;
+}
+
+.status-history summary {
+  width: fit-content;
+  cursor: pointer;
+  color: #245bd2;
+  font-weight: 700;
+}
+
+.status-history ol {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 0;
+  padding-left: 22px;
+}
+
+.status-history li {
+  padding-left: 4px;
+}
+
+.status-history li span {
+  color: #60708a;
+}
+
+.status-history li p {
+  margin: 4px 0 0;
+  color: #60708a;
+}
+
