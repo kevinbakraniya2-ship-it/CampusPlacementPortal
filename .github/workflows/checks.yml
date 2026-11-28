@@ -46,13 +46,13 @@ jobs:
       - run: python manage.py check
         working-directory: backend
         env:
-            - run: python manage.py test api
-        working-directory: backend
-        env:
           POSTGRES_DB: campus_career
           POSTGRES_USER: campus_user
           POSTGRES_PASSWORD: local_demo_password_change_me
           POSTGRES_HOST: 127.0.0.1
+      - run: python manage.py test api
+        working-directory: backend
+        env:
           POSTGRES_DB: campus_career
           POSTGRES_USER: campus_user
           POSTGRES_PASSWORD: local_demo_password_change_me
