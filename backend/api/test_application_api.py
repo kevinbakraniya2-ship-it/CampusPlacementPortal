@@ -159,6 +159,11 @@ class ApplicationApiTests(APITestCase):
             response.data[0]["student_branch"],
             "Computer Science",
         )
+        self.assertEqual(response.data[0]["student_graduation_year"], 2027)
+        self.assertEqual(str(response.data[0]["student_cgpa"]), "8.50")
+        self.assertEqual(response.data[0]["student_active_backlogs"], 0)
+        self.assertTrue(response.data[0]["drive_eligibility"]["eligible"])
+        self.assertEqual(response.data[0]["drive_eligibility"]["reasons"], [])
         self.assertEqual(
             response.data[0]["status"],
             Application.Status.APPLIED,
@@ -233,3 +238,20 @@ class ApplicationApiTests(APITestCase):
             Application.objects.get(pk=application_id).status,
             Application.Status.OFFER,
         )
+
+    def test_coordinator_sees_candidate_eligibility_reasons(self):
+        self.apply_as_student()
+
+        self.student.branch = "Mechanical"
+        self.student.graduation_year = 2028
+        self.student.cgpa = Decimal("6.50")
+        self.student.active_backlogs = 1
+        self.student.save()
+
+        self.client.force_authenticate(user=self.coordinator)
+        response = self.client.get("/api/coordinator/applications/")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        eligibility = response.data[0]["drive_eligibility"]
+        self.assertFalse(eligibility["eligible"])
+        self.assertEqual(len(eligibility["reasons"]), 4)

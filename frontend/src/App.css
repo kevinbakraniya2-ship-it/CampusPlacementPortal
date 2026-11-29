@@ -550,3 +550,16 @@ input:focus {
   color: #17233a;
   font: inherit;
 }
+
+.candidate-eligibility {
+  flex-basis: 100%;
+  color: #46546a;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.candidate-eligibility ul {
+  margin: 6px 0 0;
+  padding-left: 22px;
+  color: #b42318;
+}

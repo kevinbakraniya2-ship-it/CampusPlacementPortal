@@ -499,17 +499,40 @@ export function CoordinatorDashboard() {
 
                 <div className="application-list">
 
-                    {filteredApplications.map((application) => (                        
+                    {filteredApplications.map((application) => (
                         <article className="application-row" key={application.id}>
                             <div>
                                 <strong>{application.student_username}</strong>
                                 <p>{application.student_branch}</p>
+                                <p>
+                                    Class of {application.student_graduation_year}
+                                    {" · "}CGPA {application.student_cgpa}
+                                    {" · "}Active backlogs {application.student_active_backlogs}
+                                </p>
                                 <p>
                                     {application.drive_company} · {application.role_title}
                                 </p>
                                 <span className="application-status">
                                     {application.status_display}
                                 </span>
+                                <div className="candidate-eligibility">
+                                    <strong>Current drive check:</strong>{" "}
+                                    {application.drive_eligibility.eligible
+                                        ? "Meets listed rules."
+                                        : "Review the reasons below."}
+
+                                    {!application.drive_eligibility.eligible && (
+                                        <ul>
+                                            {application.drive_eligibility.reasons.map(
+                                                (reason, index) => (
+                                                    <li key={`${application.id}-${index}`}>
+                                                        {reason}
+                                                    </li>
+                                                ),
+                                            )}
+                                        </ul>
+                                    )}
+                                </div>
                             </div>
                             <input
                                 aria-label={`Optional note for ${application.student_username}`}
