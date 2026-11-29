@@ -57,3 +57,11 @@ jobs:
           POSTGRES_USER: campus_user
           POSTGRES_PASSWORD: local_demo_password_change_me
           POSTGRES_HOST: 127.0.0.1
+  docker-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Prepare Compose environment file
+        run: cp .env.example .env
+      - name: Build Docker images
+        run: docker compose build
