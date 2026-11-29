@@ -156,6 +156,10 @@ class ApplicationApiTests(APITestCase):
             "demo_student",
         )
         self.assertEqual(
+            response.data[0]["student_branch"],
+            "Computer Science",
+        )
+        self.assertEqual(
             response.data[0]["status"],
             Application.Status.APPLIED,
         )
