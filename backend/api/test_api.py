@@ -95,3 +95,35 @@ class DriveApiTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         drive = JobDrive.objects.get(pk=response.data["id"])
         self.assertEqual(drive.created_by, self.coordinator)
+
+    def test_coordinator_can_close_and_reopen_drive(self):
+        self.client.force_authenticate(user=self.coordinator)
+
+        closed_response = self.client.patch(
+            f"/api/coordinator/drives/{self.drive.pk}/",
+            {"is_open": False},
+            format="json",
+        )
+
+        self.assertEqual(closed_response.status_code, status.HTTP_200_OK)
+        self.assertFalse(closed_response.data["is_open"])
+
+        reopened_response = self.client.patch(
+            f"/api/coordinator/drives/{self.drive.pk}/",
+            {"is_open": True},
+            format="json",
+        )
+
+        self.assertEqual(reopened_response.status_code, status.HTTP_200_OK)
+        self.assertTrue(reopened_response.data["is_open"])
+
+    def test_student_cannot_close_a_drive(self):
+        self.client.force_authenticate(user=self.student_user)
+
+        response = self.client.patch(
+            f"/api/coordinator/drives/{self.drive.pk}/",
+            {"is_open": False},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)

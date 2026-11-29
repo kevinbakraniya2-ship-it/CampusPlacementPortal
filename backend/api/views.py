@@ -1,7 +1,7 @@
 from django.db import connection
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.generics import ListAPIView, ListCreateAPIView
+from rest_framework.generics import ListAPIView, ListCreateAPIView, UpdateAPIView
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
@@ -42,3 +42,9 @@ class CoordinatorDriveListCreateView(ListCreateAPIView):
 
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)
+
+class CoordinatorDriveUpdateView(UpdateAPIView):
+    queryset = JobDrive.objects.all()
+    serializer_class = JobDriveSerializer
+    permission_classes = [IsPlacementCoordinator]
+    lookup_url_kwarg = "drive_id"

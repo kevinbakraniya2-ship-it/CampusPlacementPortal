@@ -8,6 +8,7 @@ import {
     type JobDrive,
     type NewJobDrive,
     type StudentApplication,
+    setCoordinatorDriveOpen,
 } from "./api";
 
 export function CoordinatorDashboard() {
@@ -28,6 +29,7 @@ export function CoordinatorDashboard() {
     const [maxBacklogs, setMaxBacklogs] = useState("0");
     const [deadline, setDeadline] = useState("");
     const [applicationNotes, setApplicationNotes] = useState<Record<number, string>>({});
+    const [isUpdatingDrive, setIsUpdatingDrive] = useState<number | null>(null);
 
     useEffect(() => {
         let active = true;
@@ -56,6 +58,36 @@ export function CoordinatorDashboard() {
             active = false;
         };
     }, []);
+
+    async function handleDriveOpenToggle(drive: JobDrive) {
+        setError("");
+        setMessage("");
+        setIsUpdatingDrive(drive.id);
+
+        try {
+            const updatedDrive = await setCoordinatorDriveOpen(
+                drive.id,
+                !drive.is_open,
+            );
+            setDrives((current) =>
+                current.map((item) =>
+                    item.id === drive.id ? updatedDrive : item,
+                ),
+            );
+            setMessage(
+                `${drive.company_name} drive is now ${updatedDrive.is_open ? "open" : "closed"
+                }.`,
+            );
+        } catch (toggleError: unknown) {
+            setError(
+                toggleError instanceof Error
+                    ? toggleError.message
+                    : "Could not update drive status.",
+            );
+        } finally {
+            setIsUpdatingDrive(null);
+        }
+    }
 
     async function handleApplicationStatusChange(
         applicationId: number,
@@ -288,6 +320,19 @@ export function CoordinatorDashboard() {
                             >
                                 {drive.is_open ? "Open" : "Closed"}
                             </span>
+
+                            <button
+                                type="button"
+                                className="drive-toggle-button"
+                                disabled={isUpdatingDrive === drive.id}
+                                onClick={() => void handleDriveOpenToggle(drive)}
+                            >
+                                {isUpdatingDrive === drive.id
+                                    ? "Updating…"
+                                    : drive.is_open
+                                        ? "Close drive"
+                                        : "Reopen drive"}
+                            </button>
                         </article>
                     ))}
                 </div>

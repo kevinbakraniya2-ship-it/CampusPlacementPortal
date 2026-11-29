@@ -13,6 +13,7 @@ from .views import (
     CoordinatorDriveListCreateView,
     StudentDriveListView,
     health,
+    CoordinatorDriveUpdateView,
 )
 
 urlpatterns = [
@@ -44,6 +45,11 @@ urlpatterns = [
         "coordinator/drives/",
         CoordinatorDriveListCreateView.as_view(),
         name="coordinator-drives",
+    ),
+        path(
+        "coordinator/drives/<int:drive_id>/",
+        CoordinatorDriveUpdateView.as_view(),
+        name="coordinator-drive-update",
     ),
     path(
         "coordinator/applications/",
