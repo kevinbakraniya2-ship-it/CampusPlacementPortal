@@ -187,6 +187,16 @@ export function createJobDrive(
     });
 }
 
+export function setCoordinatorDriveOpen(
+    driveId: number,
+    isOpen: boolean,
+): Promise<JobDrive> {
+    return apiRequest<JobDrive>(`/coordinator/drives/${driveId}/`, {
+        method: "PATCH",
+        body: JSON.stringify({ is_open: isOpen }),
+    });
+}
+
 export function getCoordinatorApplications(): Promise<StudentApplication[]> {
     return apiRequest<StudentApplication[]>("/coordinator/applications/");
 }
