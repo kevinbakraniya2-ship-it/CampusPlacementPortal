@@ -131,6 +131,10 @@ export type StudentApplication = {
     drive: number;
     student_username: string;
     student_branch: string;
+    student_graduation_year: number;
+    student_cgpa: string;
+    student_active_backlogs: number;
+    drive_eligibility: EligibilityResult;
     drive_company: string;
     role_title: string;
     status: ApplicationStatus;

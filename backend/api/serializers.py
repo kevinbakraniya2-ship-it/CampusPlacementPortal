@@ -77,6 +77,16 @@ class ApplicationSerializer(serializers.ModelSerializer):
         source="student.branch",
         read_only=True,
     )
+    student_graduation_year = serializers.IntegerField(
+        source="student.graduation_year",
+        read_only=True,
+    )
+    student_cgpa = serializers.ReadOnlyField(source="student.cgpa")
+    student_active_backlogs = serializers.IntegerField(
+        source="student.active_backlogs",
+        read_only=True,
+    )
+    drive_eligibility = serializers.SerializerMethodField()
     role_title = serializers.CharField(
         source="drive.role_title",
         read_only=True,
@@ -90,6 +100,9 @@ class ApplicationSerializer(serializers.ModelSerializer):
         read_only=True,
     )
 
+    def get_drive_eligibility(self, application):
+        return check_drive_eligibility(application.student, application.drive)
+
     class Meta:
         model = Application
         fields = [
@@ -97,6 +110,10 @@ class ApplicationSerializer(serializers.ModelSerializer):
             "drive",
             "student_username",
             "student_branch",
+            "student_graduation_year",
+            "student_cgpa",
+            "student_active_backlogs",
+            "drive_eligibility",
             "drive_company",
             "role_title",
             "status",
