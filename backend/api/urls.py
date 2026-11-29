@@ -6,6 +6,7 @@ from .application_views import (
     CoordinatorApplicationListView,
     StudentApplicationListView,
     StudentApplyView,
+    StudentWithdrawApplicationView,
 )
 from .auth_views import current_user, logout_token
 from .views import (
@@ -33,6 +34,11 @@ urlpatterns = [
         "student/applications/",
         StudentApplicationListView.as_view(),
         name="student-applications",
+    ),
+        path(
+        "student/applications/<int:application_id>/withdraw/",
+        StudentWithdrawApplicationView.as_view(),
+        name="student-withdraw-application",
     ),
     path(
         "coordinator/drives/",

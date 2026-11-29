@@ -459,3 +459,24 @@ input:focus {
   color: #17233a;
   font: inherit;
 }
+
+.withdraw-button {
+  padding: 8px 12px;
+  border: 1px solid #efc5c2;
+  border-radius: 9px;
+  background: #fff;
+  color: #b42318;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.withdraw-button:hover:not(:disabled) {
+  background: #fff0ef;
+}
+
+.withdraw-button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}

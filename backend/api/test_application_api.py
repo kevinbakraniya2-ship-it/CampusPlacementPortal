@@ -167,3 +167,65 @@ class ApplicationApiTests(APITestCase):
         response = self.client.get("/api/coordinator/applications/")
 
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_student_can_withdraw_own_application_and_history_is_saved(self):
+        application_response = self.apply_as_student()
+        application_id = application_response.data["id"]
+
+        response = self.client.post(
+            f"/api/student/applications/{application_id}/withdraw/"
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["status"], "withdrawn")
+        self.assertEqual(len(response.data["status_history"]), 2)
+        self.assertEqual(
+            response.data["status_history"][-1]["changed_by"],
+            self.student_user.username,
+        )
+        self.assertEqual(
+            response.data["status_history"][-1]["note"],
+            "Withdrawn by student.",
+        )
+    def test_student_cannot_withdraw_another_students_application(self):
+        other_user = get_user_model().objects.create_user(
+            username="another_demo_student"
+        )
+        other_user.groups.add(self.student_group)
+        StudentProfile.objects.create(
+            user=other_user,
+            branch="Computer Science",
+            graduation_year=2027,
+            cgpa=Decimal("8.00"),
+            active_backlogs=0,
+        )
+
+        self.client.force_authenticate(user=other_user)
+        other_response = self.client.post(
+            f"/api/student/drives/{self.drive.pk}/apply/"
+        )
+        other_application_id = other_response.data["id"]
+
+        self.client.force_authenticate(user=self.student_user)
+        response = self.client.post(
+            f"/api/student/applications/{other_application_id}/withdraw/"
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_student_cannot_withdraw_terminal_application(self):
+        application_response = self.apply_as_student()
+        application_id = application_response.data["id"]
+        application = Application.objects.get(pk=application_id)
+        application.status = Application.Status.OFFER
+        application.save(update_fields=["status"])
+
+        response = self.client.post(
+            f"/api/student/applications/{application_id}/withdraw/"
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(
+            Application.objects.get(pk=application_id).status,
+            Application.Status.OFFER,
+        )

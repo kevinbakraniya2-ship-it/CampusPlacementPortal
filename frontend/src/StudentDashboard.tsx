@@ -6,6 +6,7 @@ import {
     type CurrentUser,
     type JobDrive,
     type StudentApplication,
+    withdrawApplication,
 } from "./api";
 
 type StudentDashboardProps = {
@@ -19,6 +20,7 @@ export function StudentDashboard({ user }: StudentDashboardProps) {
     const [applyingTo, setApplyingTo] = useState<number | null>(null);
     const [error, setError] = useState("");
     const [actionMessage, setActionMessage] = useState("");
+    const [withdrawingApplication, setWithdrawingApplication] = useState<number | null>(null);
 
     useEffect(() => {
         let active = true;
@@ -66,6 +68,35 @@ export function StudentDashboard({ user }: StudentDashboardProps) {
             );
         } finally {
             setApplyingTo(null);
+        }
+    }
+
+    async function handleWithdraw(application: StudentApplication) {
+        const confirmed = window.confirm(
+            `Withdraw your application for ${application.role_title}?`,
+        );
+        if (!confirmed) return;
+
+        setWithdrawingApplication(application.id);
+        setError("");
+        setActionMessage("");
+
+        try {
+            const updatedApplication = await withdrawApplication(application.id);
+            setApplications((current) =>
+                current.map((item) =>
+                    item.id === application.id ? updatedApplication : item,
+                ),
+            );
+            setActionMessage(`Application withdrawn for ${application.role_title}.`);
+        } catch (withdrawError: unknown) {
+            setError(
+                withdrawError instanceof Error
+                    ? withdrawError.message
+                    : "Could not withdraw application.",
+            );
+        } finally {
+            setWithdrawingApplication(null);
         }
     }
 
@@ -218,6 +249,19 @@ export function StudentDashboard({ user }: StudentDashboardProps) {
                                     {application.status_display}
                                 </span>
 
+                                {["applied", "shortlisted", "test", "interview"].includes(application.status) && (
+                                    <button
+                                        type="button"
+                                        className="withdraw-button"
+                                        disabled={withdrawingApplication === application.id}
+                                        onClick={() => void handleWithdraw(application)}
+                                    >
+                                        {withdrawingApplication === application.id
+                                            ? "Withdrawing…"
+                                            : "Withdraw"}
+                                    </button>
+                                )}
+                                
                                 <details className="status-history">
                                     <summary>
                                         Status history ({application.status_history.length})
@@ -235,7 +279,7 @@ export function StudentDashboard({ user }: StudentDashboardProps) {
                                         ))}
                                     </ol>
                                 </details>
-                                
+
                             </article>
                         ))}
                     </div>
