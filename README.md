@@ -22,6 +22,16 @@ A full-stack web app for managing campus job drives and student applications. St
 - Docker Compose setup for the full app.
 - Backend tests, frontend production build, and GitHub Actions checks.
 
+## Demo walkthrough
+
+Use fictional accounts and student details for a safe demo.
+
+1. Sign in as a coordinator and create a job drive.
+2. Review the student profile verification queue and verify a synthetic profile.
+3. Sign in as that student and check drive eligibility and its reasons.
+4. Apply to an eligible drive and review its status/history.
+5. Sign in as coordinator to filter applicants, update a status, and export the filtered list as CSV.
+
 ## Application flow
 
 ```mermaid
@@ -128,6 +138,10 @@ docker compose exec frontend npm run build
 ```
 
 GitHub Actions runs backend checks/tests and the frontend build for pushes and pull requests.
+
+## Development setup note
+
+The included Docker Compose setup is for local development and demos. It runs Django's development server and Vite's development server; it is not a production deployment configuration. A public deployment needs production server settings, HTTPS, and deployment-specific secrets.
 
 ## Project structure
 
