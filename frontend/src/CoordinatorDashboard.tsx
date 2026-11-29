@@ -9,6 +9,7 @@ import {
     type NewJobDrive,
     type StudentApplication,
     setCoordinatorDriveOpen,
+    updateJobDrive,
 } from "./api";
 
 export function CoordinatorDashboard() {
@@ -30,6 +31,7 @@ export function CoordinatorDashboard() {
     const [deadline, setDeadline] = useState("");
     const [applicationNotes, setApplicationNotes] = useState<Record<number, string>>({});
     const [isUpdatingDrive, setIsUpdatingDrive] = useState<number | null>(null);
+    const [editingDriveId, setEditingDriveId] = useState<number | null>(null);
 
     useEffect(() => {
         let active = true;
@@ -155,14 +157,20 @@ export function CoordinatorDashboard() {
         };
 
         try {
-            const createdDrive = await createJobDrive(newDrive);
+            const savedDrive =
+                editingDriveId === null
+                    ? await createJobDrive(newDrive)
+                    : await updateJobDrive(editingDriveId, newDrive);
+
             setDrives((current) =>
-                [...current, createdDrive].sort(
-                    (a, b) =>
-                        new Date(a.application_deadline).getTime() -
-                        new Date(b.application_deadline).getTime(),
-                ),
+                [...current.filter((drive) => drive.id !== savedDrive.id), savedDrive]
+                    .sort(
+                        (a, b) =>
+                            new Date(a.application_deadline).getTime() -
+                            new Date(b.application_deadline).getTime(),
+                    ),
             );
+            setEditingDriveId(null);
             setCompanyName("");
             setRoleTitle("");
             setDescription("");
@@ -171,7 +179,11 @@ export function CoordinatorDashboard() {
             setGraduationYears("");
             setMaxBacklogs("0");
             setDeadline("");
-            setMessage("Drive created successfully.");
+            setMessage(
+                editingDriveId === null
+                    ? "Drive created successfully."
+                    : "Drive updated successfully.",
+            );
         } catch (saveError: unknown) {
             setError(
                 saveError instanceof Error
@@ -197,9 +209,9 @@ export function CoordinatorDashboard() {
             {message && <p className="eligible-message" role="status">{message}</p>}
 
             <section className="drive-form-card">
-                <h3>Create a drive</h3>
+                <h3>{editingDriveId === null ? "Create a drive" : "Edit drive"}</h3>
 
-                <form onSubmit={handleCreateDrive}>
+                <form id="drive-form" onSubmit={handleCreateDrive}>
                     <label htmlFor="company-name">Company name</label>
                     <input
                         id="company-name"
@@ -276,7 +288,11 @@ export function CoordinatorDashboard() {
                     />
 
                     <button className="primary-button" disabled={isSaving}>
-                        {isSaving ? "Creating…" : "Create drive"}
+                        {isSaving
+                            ? "Saving…"
+                            : editingDriveId === null
+                                ? "Create drive"
+                                : "Save changes"}
                     </button>
                 </form>
             </section>
@@ -332,6 +348,34 @@ export function CoordinatorDashboard() {
                                     : drive.is_open
                                         ? "Close drive"
                                         : "Reopen drive"}
+                            </button>
+
+                            <button
+                                type="button"
+                                className="drive-toggle-button"
+                                onClick={() => {
+                                    setEditingDriveId(drive.id);
+                                    setCompanyName(drive.company_name);
+                                    setRoleTitle(drive.role_title);
+                                    setDescription(drive.description);
+                                    setMinimumCgpa(drive.minimum_cgpa);
+                                    setBranches(drive.eligible_branches.join(", "));
+                                    setGraduationYears(drive.eligible_graduation_years.join(", "));
+                                    setMaxBacklogs(String(drive.max_active_backlogs));
+
+                                    const localDeadline = new Date(drive.application_deadline);
+                                    localDeadline.setMinutes(
+                                        localDeadline.getMinutes() - localDeadline.getTimezoneOffset(),
+                                    );
+                                    setDeadline(localDeadline.toISOString().slice(0, 16));
+
+                                    document.getElementById("drive-form")?.scrollIntoView({
+                                        behavior: "smooth",
+                                        block: "start",
+                                    });
+                                }}
+                            >
+                                Edit drive
                             </button>
                         </article>
                     ))}
