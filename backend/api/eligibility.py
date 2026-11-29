@@ -4,6 +4,11 @@ from django.utils import timezone
 def check_drive_eligibility(student_profile, drive):
     reasons = []
 
+    if not student_profile.is_verified:
+        reasons.append(
+            "Your academic profile is waiting for coordinator verification."
+        )
+
     if not drive.is_open:
         reasons.append("This drive is closed.")
 

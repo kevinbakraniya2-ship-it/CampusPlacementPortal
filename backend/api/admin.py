@@ -11,8 +11,11 @@ class StudentProfileAdmin(admin.ModelAdmin):
         "graduation_year",
         "cgpa",
         "active_backlogs",
+        "is_verified",
+        "verified_by",
+        "verified_at",
     )
-    list_filter = ("branch", "graduation_year")
+    list_filter = ("branch", "graduation_year", "is_verified")
     search_fields = ("user__username", "branch")
 
 

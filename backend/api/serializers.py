@@ -1,7 +1,12 @@
 from rest_framework import serializers
 
 from .eligibility import check_drive_eligibility
-from .models import Application, ApplicationStatusHistory, JobDrive
+from .models import (
+    Application,
+    ApplicationStatusHistory,
+    JobDrive,
+    StudentProfile,
+)
 
 
 class JobDriveSerializer(serializers.ModelSerializer):
@@ -128,3 +133,33 @@ class ApplicationSerializer(serializers.ModelSerializer):
 class ApplicationStatusChangeSerializer(serializers.Serializer):
     status = serializers.ChoiceField(choices=Application.Status.choices)
     note = serializers.CharField(required=False, allow_blank=True)
+
+class CoordinatorStudentProfileSerializer(serializers.ModelSerializer):
+    student_username = serializers.CharField(
+        source="user.username",
+        read_only=True,
+    )
+    verified_by = serializers.CharField(
+        source="verified_by.username",
+        read_only=True,
+        allow_null=True,
+    )
+
+    class Meta:
+        model = StudentProfile
+        fields = [
+            "id",
+            "student_username",
+            "branch",
+            "graduation_year",
+            "cgpa",
+            "active_backlogs",
+            "is_verified",
+            "verified_by",
+            "verified_at",
+        ]
+        read_only_fields = fields
+
+
+class StudentProfileVerificationUpdateSerializer(serializers.Serializer):
+    is_verified = serializers.BooleanField()

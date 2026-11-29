@@ -29,6 +29,7 @@ class DriveApiTests(APITestCase):
             graduation_year=2027,
             cgpa=Decimal("8.50"),
             active_backlogs=0,
+            is_verified=True,
         )
         self.drive = JobDrive.objects.create(
             company_name="Example Systems",
@@ -156,3 +157,46 @@ class DriveApiTests(APITestCase):
         )
 
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_coordinator_can_list_and_verify_student_profile(self):
+        self.student.is_verified = False
+        self.student.save(update_fields=["is_verified"])
+
+        self.client.force_authenticate(user=self.coordinator)
+
+        list_response = self.client.get("/api/coordinator/students/")
+
+        self.assertEqual(list_response.status_code, status.HTTP_200_OK)
+        self.assertEqual(len(list_response.data), 1)
+        self.assertFalse(list_response.data[0]["is_verified"])
+
+        profile_id = list_response.data[0]["id"]
+        verify_response = self.client.patch(
+            f"/api/coordinator/students/{profile_id}/verification/",
+            {"is_verified": True},
+            format="json",
+        )
+
+        self.assertEqual(verify_response.status_code, status.HTTP_200_OK)
+        self.assertTrue(verify_response.data["is_verified"])
+        self.assertEqual(
+            verify_response.data["verified_by"],
+            self.coordinator.username,
+        )
+        self.assertIsNotNone(verify_response.data["verified_at"])
+
+    def test_student_cannot_list_or_verify_profiles(self):
+        self.client.force_authenticate(user=self.student_user)
+
+        list_response = self.client.get("/api/coordinator/students/")
+        verify_response = self.client.patch(
+            f"/api/coordinator/students/{self.student.pk}/verification/",
+            {"is_verified": True},
+            format="json",
+        )
+
+        self.assertEqual(list_response.status_code, status.HTTP_403_FORBIDDEN)
+        self.assertEqual(
+            verify_response.status_code,
+            status.HTTP_403_FORBIDDEN,
+        )

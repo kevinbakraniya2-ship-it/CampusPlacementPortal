@@ -35,6 +35,7 @@ class ApplicationApiTests(APITestCase):
             graduation_year=2027,
             cgpa=Decimal("8.50"),
             active_backlogs=0,
+            is_verified=True,
         )
         self.drive = JobDrive.objects.create(
             company_name="Example Systems",
@@ -130,6 +131,7 @@ class ApplicationApiTests(APITestCase):
             graduation_year=2027,
             cgpa=Decimal("8.00"),
             active_backlogs=0,
+            is_verified=True,
         )
         self.client.force_authenticate(user=other_user)
         self.client.post(f"/api/student/drives/{self.drive.pk}/apply/")
@@ -207,6 +209,7 @@ class ApplicationApiTests(APITestCase):
             graduation_year=2027,
             cgpa=Decimal("8.00"),
             active_backlogs=0,
+            is_verified=True,
         )
 
         self.client.force_authenticate(user=other_user)
@@ -255,3 +258,17 @@ class ApplicationApiTests(APITestCase):
         eligibility = response.data[0]["drive_eligibility"]
         self.assertFalse(eligibility["eligible"])
         self.assertEqual(len(eligibility["reasons"]), 4)
+
+    def test_unverified_student_cannot_apply(self):
+        self.student.is_verified = False
+        self.student.save(update_fields=["is_verified"])
+
+        response = self.apply_as_student()
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("eligibility", response.data)
+        self.assertIn(
+            "verification",
+            " ".join(response.data["eligibility"]).lower(),
+        )
+        self.assertEqual(Application.objects.count(), 0)

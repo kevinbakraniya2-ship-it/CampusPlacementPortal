@@ -11,6 +11,7 @@ export type CurrentUser = {
         graduation_year: number;
         cgpa: string;
         active_backlogs: number;
+        is_verified: boolean;
     };
 };
 
@@ -144,6 +145,18 @@ export type StudentApplication = {
     status_history: ApplicationHistoryEntry[];
 };
 
+export type CoordinatorStudentProfile = {
+    id: number;
+    student_username: string;
+    branch: string;
+    graduation_year: number;
+    cgpa: string;
+    active_backlogs: number;
+    is_verified: boolean;
+    verified_by: string | null;
+    verified_at: string | null;
+};
+
 export function getStudentDrives(): Promise<JobDrive[]> {
     return apiRequest<JobDrive[]>("/student/drives/");
 }
@@ -214,6 +227,23 @@ export function updateJobDrive(
 
 export function getCoordinatorApplications(): Promise<StudentApplication[]> {
     return apiRequest<StudentApplication[]>("/coordinator/applications/");
+}
+
+export function getCoordinatorStudentProfiles(): Promise<CoordinatorStudentProfile[]> {
+    return apiRequest<CoordinatorStudentProfile[]>("/coordinator/students/");
+}
+
+export function setCoordinatorStudentVerification(
+    profileId: number,
+    isVerified: boolean,
+): Promise<CoordinatorStudentProfile> {
+    return apiRequest<CoordinatorStudentProfile>(
+        `/coordinator/students/${profileId}/verification/`,
+        {
+            method: "PATCH",
+            body: JSON.stringify({ is_verified: isVerified }),
+        },
+    );
 }
 
 export function updateApplicationStatus(

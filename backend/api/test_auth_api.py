@@ -26,6 +26,7 @@ class TokenAuthApiTests(APITestCase):
             graduation_year=2027,
             cgpa=Decimal("8.50"),
             active_backlogs=0,
+            is_verified=True,
         )
 
     def test_login_returns_token(self):
@@ -55,6 +56,7 @@ class TokenAuthApiTests(APITestCase):
             response.data["student_profile"]["branch"],
             "Computer Science",
         )
+        self.assertTrue(response.data["student_profile"]["is_verified"])
 
     def test_current_user_requires_token(self):
         response = self.client.get("/api/auth/me/")
@@ -84,3 +86,17 @@ class TokenAuthApiTests(APITestCase):
             response.status_code,
             status.HTTP_401_UNAUTHORIZED,
         )
+
+    def test_current_user_reports_pending_profile(self):
+        self.user.student_profile.is_verified = False
+        self.user.student_profile.save(update_fields=["is_verified"])
+
+        token = Token.objects.create(user=self.user)
+        self.client.credentials(
+            HTTP_AUTHORIZATION=f"Token {token.key}"
+        )
+
+        response = self.client.get("/api/auth/me/")
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertFalse(response.data["student_profile"]["is_verified"])
