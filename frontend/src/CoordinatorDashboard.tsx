@@ -27,6 +27,7 @@ export function CoordinatorDashboard() {
     const [graduationYears, setGraduationYears] = useState("");
     const [maxBacklogs, setMaxBacklogs] = useState("0");
     const [deadline, setDeadline] = useState("");
+    const [applicationNotes, setApplicationNotes] = useState<Record<number, string>>({});
 
     useEffect(() => {
         let active = true;
@@ -59,6 +60,7 @@ export function CoordinatorDashboard() {
     async function handleApplicationStatusChange(
         applicationId: number,
         newStatus: ApplicationStatus,
+        note: string,
     ) {
         setError("");
         setMessage("");
@@ -68,6 +70,7 @@ export function CoordinatorDashboard() {
             const updatedApplication = await updateApplicationStatus(
                 applicationId,
                 newStatus,
+                note,
             );
             setApplications((current) =>
                 current.map((application) =>
@@ -76,6 +79,10 @@ export function CoordinatorDashboard() {
                         : application,
                 ),
             );
+            setApplicationNotes((current) => ({
+                ...current,
+                [applicationId]: "",
+            }));
             setMessage(
                 `Application status updated to ${updatedApplication.status_display}.`,
             );
@@ -305,7 +312,17 @@ export function CoordinatorDashboard() {
                                     {application.status_display}
                                 </span>
                             </div>
-
+                            <input
+                                aria-label={`Optional note for ${application.student_username}`}
+                                placeholder="Optional status-change note"
+                                value={applicationNotes[application.id] ?? ""}
+                                onChange={(event) =>
+                                    setApplicationNotes((current) => ({
+                                        ...current,
+                                        [application.id]: event.target.value,
+                                    }))
+                                }
+                            />
                             <select
                                 aria-label={`Update ${application.student_username}'s application`}
                                 value={application.status}
@@ -314,6 +331,7 @@ export function CoordinatorDashboard() {
                                     void handleApplicationStatusChange(
                                         application.id,
                                         event.target.value as ApplicationStatus,
+                                        applicationNotes[application.id] ?? "",
                                     )
                                 }
                             >

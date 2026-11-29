@@ -440,3 +440,22 @@ input:focus {
   color: #60708a;
 }
 
+.application-row input {
+  width: min(100%, 280px);
+  padding: 9px 11px;
+  border: 1px solid #ccd6e5;
+  border-radius: 9px;
+  background: #fff;
+  color: #17233a;
+  font: inherit;
+  font-size: 0.88rem;
+}
+
+.application-row select {
+  padding: 9px 11px;
+  border: 1px solid #ccd6e5;
+  border-radius: 9px;
+  background: #fff;
+  color: #17233a;
+  font: inherit;
+}
