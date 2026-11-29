@@ -17,6 +17,17 @@ class StudentProfile(models.Model):
         validators=[MinValueValidator(0), MaxValueValidator(10)],
     )
     active_backlogs = models.PositiveSmallIntegerField(default=0)
+
+    is_verified = models.BooleanField(default=False)
+    verified_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="verified_student_profiles",
+    )
+    
+    verified_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

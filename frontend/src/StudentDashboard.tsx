@@ -122,6 +122,21 @@ export function StudentDashboard({ user }: StudentDashboardProps) {
                 </div>
             )}
 
+            {user.student_profile && (
+                <p
+                    className={
+                        user.student_profile.is_verified
+                            ? "eligible-message"
+                            : "pending-verification"
+                    }
+                    role="status"
+                >
+                    {user.student_profile.is_verified
+                        ? "Your academic profile has been verified by the coordinator."
+                        : "Your academic profile is pending coordinator verification. You can browse drives, but you cannot apply until it is verified."}
+                </p>
+            )}
+
             {isLoading && <p>Loading your dashboard…</p>}
 
             {error && (
@@ -261,7 +276,7 @@ export function StudentDashboard({ user }: StudentDashboardProps) {
                                             : "Withdraw"}
                                     </button>
                                 )}
-                                
+
                                 <details className="status-history">
                                     <summary>
                                         Status history ({application.status_history.length})

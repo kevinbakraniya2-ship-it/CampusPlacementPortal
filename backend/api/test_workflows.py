@@ -22,6 +22,7 @@ class ApplicationWorkflowTests(TestCase):
             graduation_year=2027,
             cgpa=Decimal("8.50"),
             active_backlogs=0,
+            is_verified=True,
         )
         self.drive = JobDrive.objects.create(
             company_name="Example Systems",

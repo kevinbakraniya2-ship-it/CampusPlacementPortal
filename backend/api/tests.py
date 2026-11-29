@@ -23,6 +23,7 @@ class StudentProfileValidationTests(TestCase):
             graduation_year=2027,
             cgpa=cgpa,
             active_backlogs=active_backlogs,
+            is_verified=True,
         )
 
     def test_accepts_cgpa_boundaries(self):
@@ -51,6 +52,7 @@ class DriveEligibilityTests(TestCase):
             graduation_year=2027,
             cgpa=Decimal("8.50"),
             active_backlogs=0,
+            is_verified=True,
         )
         self.drive = JobDrive.objects.create(
             company_name="Example Systems",

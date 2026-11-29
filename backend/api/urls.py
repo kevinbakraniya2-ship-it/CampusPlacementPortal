@@ -14,6 +14,8 @@ from .views import (
     StudentDriveListView,
     health,
     CoordinatorDriveUpdateView,
+    CoordinatorStudentProfileListView,
+    CoordinatorStudentProfileVerificationView,
 )
 
 urlpatterns = [
@@ -60,5 +62,15 @@ urlpatterns = [
         "coordinator/applications/<int:application_id>/status/",
         CoordinatorApplicationStatusView.as_view(),
         name="coordinator-application-status",
+    ),
+        path(
+        "coordinator/students/",
+        CoordinatorStudentProfileListView.as_view(),
+        name="coordinator-students",
+    ),
+    path(
+        "coordinator/students/<int:profile_id>/verification/",
+        CoordinatorStudentProfileVerificationView.as_view(),
+        name="coordinator-student-verification",
     ),
 ]

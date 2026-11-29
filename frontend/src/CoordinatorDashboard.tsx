@@ -10,6 +10,9 @@ import {
     type StudentApplication,
     setCoordinatorDriveOpen,
     updateJobDrive,
+    getCoordinatorStudentProfiles,
+    setCoordinatorStudentVerification,
+    type CoordinatorStudentProfile,
 } from "./api";
 
 function csvCell(value: string | number): string {
@@ -43,6 +46,8 @@ export function CoordinatorDashboard() {
     const [driveFilter, setDriveFilter] = useState("all");
     const [statusFilter, setStatusFilter] = useState("all");
     const [branchFilter, setBranchFilter] = useState("all");
+    const [studentProfiles, setStudentProfiles] = useState<CoordinatorStudentProfile[]>([]);
+    const [isUpdatingProfile, setIsUpdatingProfile] = useState<number | null>(null);
 
     const branchOptions = Array.from(
         new Set(applications.map((application) => application.student_branch)),
@@ -114,13 +119,19 @@ export function CoordinatorDashboard() {
     useEffect(() => {
         let active = true;
 
-        Promise.all([getCoordinatorDrives(), getCoordinatorApplications()])
-            .then(([driveResults, applicationResults]) => {
+        Promise.all([
+            getCoordinatorDrives(),
+            getCoordinatorApplications(),
+            getCoordinatorStudentProfiles(),
+        ])
+            .then(([driveResults, applicationResults, profileResults]) => {
                 if (active) {
                     setDrives(driveResults);
                     setApplications(applicationResults);
+                    setStudentProfiles(profileResults);
                 }
             })
+
             .catch((loadError: unknown) => {
                 if (active) {
                     setError(
@@ -168,6 +179,39 @@ export function CoordinatorDashboard() {
             setIsUpdatingDrive(null);
         }
     }
+
+    async function handleProfileVerification(profile: CoordinatorStudentProfile) {
+        setError("");
+        setMessage("");
+        setIsUpdatingProfile(profile.id);
+
+        try {
+            const updatedProfile = await setCoordinatorStudentVerification(
+                profile.id,
+                !profile.is_verified,
+            );
+
+            setStudentProfiles((current) =>
+                current.map((item) =>
+                    item.id === profile.id ? updatedProfile : item,
+                ),
+            );
+
+            setMessage(
+                `${profile.student_username}'s profile is now ${updatedProfile.is_verified ? "verified" : "pending"
+                }.`,
+            );
+        } catch (updateError: unknown) {
+            setError(
+                updateError instanceof Error
+                    ? updateError.message
+                    : "Could not update profile verification.",
+            );
+        } finally {
+            setIsUpdatingProfile(null);
+        }
+    }
+
 
     async function handleApplicationStatusChange(
         applicationId: number,
@@ -285,6 +329,56 @@ export function CoordinatorDashboard() {
 
             {error && <p className="error-message" role="alert">{error}</p>}
             {message && <p className="eligible-message" role="status">{message}</p>}
+
+            <section className="coordinator-drive-list">
+                <h3>Student profile verification</h3>
+                <p>Verify academic details before students apply to drives.</p>
+
+                {isLoading && <p>Loading student profiles…</p>}
+                {!isLoading && studentProfiles.length === 0 && (
+                    <p>No student profiles are available.</p>
+                )}
+
+                <div className="application-list">
+                    {studentProfiles.map((profile) => (
+                        <article className="application-row" key={profile.id}>
+                            <div>
+                                <strong>{profile.student_username}</strong>
+                                <p>
+                                    {profile.branch} · Class of {profile.graduation_year}
+                                    {" · "}CGPA {profile.cgpa}
+                                    {" · "}Backlogs {profile.active_backlogs}
+                                </p>
+                                <span
+                                    className={`eligibility-badge ${
+                                        profile.is_verified ? "eligible" : "not-eligible"
+                                    }`}
+                                >
+                                    {profile.is_verified ? "Verified" : "Pending"}
+                                </span>
+                                {profile.verified_by && (
+                                    <p>Verified by {profile.verified_by}</p>
+                                )}
+                            </div>
+
+                            <button
+                                type="button"
+                                className="drive-toggle-button"
+                                disabled={isUpdatingProfile === profile.id}
+                                onClick={() =>
+                                    void handleProfileVerification(profile)
+                                }
+                            >
+                                {isUpdatingProfile === profile.id
+                                    ? "Saving…"
+                                    : profile.is_verified
+                                        ? "Mark pending"
+                                        : "Verify profile"}
+                            </button>
+                        </article>
+                    ))}
+                </div>
+            </section>
 
             <section className="drive-form-card">
                 <h3>{editingDriveId === null ? "Create a drive" : "Edit drive"}</h3>

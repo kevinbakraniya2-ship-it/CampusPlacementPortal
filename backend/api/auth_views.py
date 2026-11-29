@@ -35,6 +35,7 @@ def current_user(request):
             "graduation_year": profile.graduation_year,
             "cgpa": str(profile.cgpa),
             "active_backlogs": profile.active_backlogs,
+            "is_verified": profile.is_verified,
         }
 
     return Response(data)
