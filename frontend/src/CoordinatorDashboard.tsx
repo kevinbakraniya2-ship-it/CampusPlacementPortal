@@ -32,6 +32,24 @@ export function CoordinatorDashboard() {
     const [applicationNotes, setApplicationNotes] = useState<Record<number, string>>({});
     const [isUpdatingDrive, setIsUpdatingDrive] = useState<number | null>(null);
     const [editingDriveId, setEditingDriveId] = useState<number | null>(null);
+    const [driveFilter, setDriveFilter] = useState("all");
+    const [statusFilter, setStatusFilter] = useState("all");
+    const [branchFilter, setBranchFilter] = useState("all");
+
+    const branchOptions = Array.from(
+        new Set(applications.map((application) => application.student_branch)),
+    ).sort();
+
+    const filteredApplications = applications.filter((application) => {
+        const matchesDrive =
+            driveFilter === "all" || application.drive === Number(driveFilter);
+        const matchesStatus =
+            statusFilter === "all" || application.status === statusFilter;
+        const matchesBranch =
+            branchFilter === "all" || application.student_branch === branchFilter;
+
+        return matchesDrive && matchesStatus && matchesBranch;
+    });
 
     useEffect(() => {
         let active = true;
@@ -211,6 +229,29 @@ export function CoordinatorDashboard() {
             <section className="drive-form-card">
                 <h3>{editingDriveId === null ? "Create a drive" : "Edit drive"}</h3>
 
+
+                <section className="dashboard-stats">
+                    <article className="stat-card">
+                        <span>Total drives</span>
+                        <strong>{drives.length}</strong>
+                    </article>
+                    <article className="stat-card">
+                        <span>Open drives</span>
+                        <strong>{drives.filter((drive) => drive.is_open).length}</strong>
+                    </article>
+                    <article className="stat-card">
+                        <span>Applications</span>
+                        <strong>{applications.length}</strong>
+                    </article>
+                    <article className="stat-card">
+                        <span>Offers</span>
+                        <strong>
+                            {applications.filter((application) => application.status === "offer").length}
+                        </strong>
+                    </article>
+                </section>
+
+
                 <form id="drive-form" onSubmit={handleCreateDrive}>
                     <label htmlFor="company-name">Company name</label>
                     <input
@@ -327,6 +368,14 @@ export function CoordinatorDashboard() {
                                     drive.application_deadline,
                                 ).toLocaleString()}
                             </p>
+
+                            <p className="drive-criteria">
+                                Applicants:{" "}
+                                {applications.filter(
+                                    (application) => application.drive === drive.id,
+                                ).length}
+                            </p>
+
                             <span
                                 className={
                                     drive.is_open
@@ -384,16 +433,77 @@ export function CoordinatorDashboard() {
             <section className="coordinator-drive-list">
                 <h3>Applicants</h3>
 
+                <div className="application-filters">
+                    <label>
+                        Drive
+                        <select
+                            value={driveFilter}
+                            onChange={(event) => setDriveFilter(event.target.value)}
+                        >
+                            <option value="all">All drives</option>
+                            {drives.map((drive) => (
+                                <option value={drive.id} key={drive.id}>
+                                    {drive.company_name} — {drive.role_title}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+
+                    <label>
+                        Status
+                        <select
+                            value={statusFilter}
+                            onChange={(event) => setStatusFilter(event.target.value)}
+                        >
+                            <option value="all">All statuses</option>
+                            {[
+                                "applied",
+                                "shortlisted",
+                                "test",
+                                "interview",
+                                "offer",
+                                "rejected",
+                                "withdrawn",
+                            ].map((status) => (
+                                <option value={status} key={status}>
+                                    {status.charAt(0).toUpperCase() + status.slice(1)}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+
+                    <label>
+                        Branch
+                        <select
+                            value={branchFilter}
+                            onChange={(event) => setBranchFilter(event.target.value)}
+                        >
+                            <option value="all">All branches</option>
+                            {branchOptions.map((branch) => (
+                                <option value={branch} key={branch}>
+                                    {branch}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+                </div>
+
                 {isLoading && <p>Loading applicants…</p>}
                 {!isLoading && applications.length === 0 && (
                     <p>Abhi kisi drive par application nahi aayi.</p>
                 )}
 
+                {applications.length > 0 && filteredApplications.length === 0 && (
+                    <p>No applicants match these filters.</p>
+                )}
+
                 <div className="application-list">
-                    {applications.map((application) => (
+
+                    {filteredApplications.map((application) => (                        
                         <article className="application-row" key={application.id}>
                             <div>
                                 <strong>{application.student_username}</strong>
+                                <p>{application.student_branch}</p>
                                 <p>
                                     {application.drive_company} · {application.role_title}
                                 </p>

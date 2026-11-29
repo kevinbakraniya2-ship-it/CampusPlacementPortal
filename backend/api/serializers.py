@@ -70,8 +70,12 @@ class ApplicationSerializer(serializers.ModelSerializer):
         read_only=True,
     )
     student_username = serializers.CharField(
-    source="student.user.username",
-    read_only=True,
+        source="student.user.username",
+        read_only=True,
+    )
+    student_branch = serializers.CharField(
+        source="student.branch",
+        read_only=True,
     )
     role_title = serializers.CharField(
         source="drive.role_title",
@@ -92,6 +96,7 @@ class ApplicationSerializer(serializers.ModelSerializer):
             "id",
             "drive",
             "student_username",
+            "student_branch",
             "drive_company",
             "role_title",
             "status",

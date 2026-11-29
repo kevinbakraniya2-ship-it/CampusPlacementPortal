@@ -130,6 +130,7 @@ export type StudentApplication = {
     id: number;
     drive: number;
     student_username: string;
+    student_branch: string;
     drive_company: string;
     role_title: string;
     status: ApplicationStatus;
