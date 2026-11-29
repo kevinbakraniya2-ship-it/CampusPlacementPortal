@@ -127,3 +127,32 @@ class DriveApiTests(APITestCase):
         )
 
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_coordinator_can_edit_drive_details(self):
+        self.client.force_authenticate(user=self.coordinator)
+
+        response = self.client.patch(
+            f"/api/coordinator/drives/{self.drive.pk}/",
+            {
+                "company_name": "Updated Systems",
+                "role_title": "Backend Intern",
+                "minimum_cgpa": "8.00",
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["company_name"], "Updated Systems")
+        self.assertEqual(response.data["role_title"], "Backend Intern")
+        self.assertEqual(response.data["minimum_cgpa"], "8.00")
+
+    def test_student_cannot_edit_drive_details(self):
+        self.client.force_authenticate(user=self.student_user)
+
+        response = self.client.patch(
+            f"/api/coordinator/drives/{self.drive.pk}/",
+            {"company_name": "Changed by student"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
