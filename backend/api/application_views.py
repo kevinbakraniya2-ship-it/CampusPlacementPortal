@@ -56,6 +56,28 @@ class StudentApplicationListView(ListAPIView):
             .prefetch_related("status_history__changed_by")
             .order_by("-applied_at")
         )
+
+class StudentWithdrawApplicationView(APIView):
+    permission_classes = [IsStudent]
+
+    def post(self, request, application_id):
+        application = get_object_or_404(
+            Application.objects.filter(student__user=request.user),
+            pk=application_id,
+        )
+
+        try:
+            application = change_application_status(
+                application.pk,
+                Application.Status.WITHDRAWN,
+                request.user,
+                "Withdrawn by student.",
+            )
+        except ValidationError as error:
+            return validation_error_response(error)
+
+        return Response(ApplicationSerializer(application).data)
+        
 class CoordinatorApplicationListView(ListAPIView):
     serializer_class = ApplicationSerializer
     permission_classes = [IsPlacementCoordinator]

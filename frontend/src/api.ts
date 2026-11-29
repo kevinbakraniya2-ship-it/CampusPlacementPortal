@@ -154,6 +154,15 @@ export function applyToDrive(driveId: number): Promise<StudentApplication> {
     );
 }
 
+export function withdrawApplication(
+    applicationId: number,
+): Promise<StudentApplication> {
+    return apiRequest<StudentApplication>(
+        `/student/applications/${applicationId}/withdraw/`,
+        { method: "POST" },
+    );
+}
+
 export type NewJobDrive = {
     company_name: string;
     role_title: string;
