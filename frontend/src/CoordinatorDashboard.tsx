@@ -12,6 +12,14 @@ import {
     updateJobDrive,
 } from "./api";
 
+function csvCell(value: string | number): string {
+    const text = String(value);
+    const safeText = /^[\s\u0000-\u001f]*[=+\-@]/.test(text)
+        ? `'${text}`
+        : text;
+
+    return `"${safeText.replace(/"/g, '""')}"`;
+}
 export function CoordinatorDashboard() {
     const [drives, setDrives] = useState<JobDrive[]>([]);
     const [applications, setApplications] = useState<StudentApplication[]>([]);
@@ -50,6 +58,58 @@ export function CoordinatorDashboard() {
 
         return matchesDrive && matchesStatus && matchesBranch;
     });
+
+    function handleExportApplicants() {
+        const headers = [
+            "Company",
+            "Role",
+            "Student username",
+            "Branch",
+            "Graduation year",
+            "CGPA",
+            "Active backlogs",
+            "Application status",
+            "Drive rule check",
+            "Eligibility reasons",
+            "Applied at",
+        ];
+
+        const rows = filteredApplications.map((application) => [
+            application.drive_company,
+            application.role_title,
+            application.student_username,
+            application.student_branch,
+            application.student_graduation_year,
+            application.student_cgpa,
+            application.student_active_backlogs,
+            application.status_display,
+            application.drive_eligibility.eligible
+                ? "Meets listed rules"
+                : "Review reasons",
+            application.drive_eligibility.reasons.join("; "),
+            new Date(application.applied_at).toISOString(),
+        ]);
+
+        const csvContent = [headers, ...rows]
+            .map((row) => row.map(csvCell).join(","))
+            .join("\r\n");
+
+        const file = new Blob(["\uFEFF", csvContent], {
+            type: "text/csv;charset=utf-8",
+        });
+        const fileUrl = URL.createObjectURL(file);
+        const downloadLink = document.createElement("a");
+
+        downloadLink.href = fileUrl;
+        downloadLink.download =
+            `placement-applicants-${new Date().toISOString().slice(0, 10)}.csv`;
+
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+        downloadLink.remove();
+
+        window.setTimeout(() => URL.revokeObjectURL(fileUrl), 1000);
+    }
 
     useEffect(() => {
         let active = true;
@@ -486,6 +546,20 @@ export function CoordinatorDashboard() {
                             ))}
                         </select>
                     </label>
+                </div>
+
+                <div className="export-toolbar">
+                    <span>
+                        {filteredApplications.length} matching applicant(s)
+                    </span>
+                    <button
+                        type="button"
+                        className="secondary-button"
+                        disabled={filteredApplications.length === 0}
+                        onClick={handleExportApplicants}
+                    >
+                        Download filtered CSV
+                    </button>
                 </div>
 
                 {isLoading && <p>Loading applicants…</p>}

@@ -563,3 +563,13 @@ input:focus {
   padding-left: 22px;
   color: #b42318;
 }
+
+.export-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 16px 0;
+  color: #60708a;
+}
