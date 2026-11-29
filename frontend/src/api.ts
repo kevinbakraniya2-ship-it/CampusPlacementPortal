@@ -185,12 +185,13 @@ export function getCoordinatorApplications(): Promise<StudentApplication[]> {
 export function updateApplicationStatus(
     applicationId: number,
     status: ApplicationStatus,
+    note = "",
 ): Promise<StudentApplication> {
     return apiRequest<StudentApplication>(
         `/coordinator/applications/${applicationId}/status/`,
         {
             method: "PATCH",
-            body: JSON.stringify({ status }),
+            body: JSON.stringify({ status, note }),
         },
     );
 }
