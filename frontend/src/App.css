@@ -582,3 +582,318 @@ input:focus {
   color: #8a4b08;
   line-height: 1.5;
 }
+/* Midnight black, clean white, and restrained vibrant gold theme. */
+:root {
+  color: var(--text);
+  background: var(--night);
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--night);
+}
+
+.app-shell {
+  color: var(--text);
+  background: transparent;
+  animation: page-enter 520ms ease-out both;
+}
+
+h1,
+h2,
+h3,
+.section-heading h2,
+.applications-section h2,
+.app-header strong,
+.profile-summary strong,
+.drive-card h3,
+.drive-form-card h3,
+.coordinator-drive-list > h3,
+.application-row strong,
+.stat-card strong {
+  color: var(--white);
+}
+
+.eyebrow,
+.status-history summary {
+  color: var(--gold);
+}
+
+label,
+.candidate-eligibility {
+  color: var(--text);
+}
+
+.login-card,
+.welcome-card,
+.drive-card,
+.applications-section,
+.drive-form-card,
+.stat-card,
+.profile-summary {
+  color: var(--text);
+  border-color: var(--line);
+  background: linear-gradient(145deg, #151a21 0%, var(--panel) 72%);
+  box-shadow: 0 18px 48px #00000035;
+}
+
+.login-card,
+.welcome-card,
+.drive-form-card,
+.applications-section {
+  border-radius: 20px;
+}
+
+.login-card {
+  border-top: 2px solid var(--gold);
+  animation: card-enter 650ms cubic-bezier(.2,.75,.25,1) both;
+}
+
+.intro,
+.section-heading > div > p:not(.eyebrow),
+.drive-card > p,
+.drive-criteria,
+.deadline,
+.profile-summary,
+.application-row p,
+.status-history li span,
+.status-history li p,
+.export-toolbar,
+.stat-card span,
+.welcome-card > p:not(.eyebrow) {
+  color: var(--muted);
+}
+
+.profile-summary {
+  border-left: 3px solid var(--gold);
+}
+
+.next-step {
+  border: 1px solid #62552c;
+  background: #211e14;
+  color: #ffe36e;
+}
+
+input,
+select,
+textarea,
+.application-row input,
+.application-row select,
+.application-filters select,
+.drive-form-card textarea {
+  color: var(--white);
+  border-color: #424a55;
+  background: #0c1015;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: #929ba7;
+  opacity: 1;
+}
+
+input:focus,
+select:focus,
+textarea:focus,
+.application-row input:focus,
+.application-row select:focus,
+.application-filters select:focus,
+.drive-form-card textarea:focus {
+  border-color: var(--gold);
+  outline: none;
+  box-shadow: 0 0 0 3px #ffd43b2b;
+}
+
+.primary-button,
+.apply-button {
+  border: 1px solid var(--gold);
+  color: #111315;
+  background: var(--gold);
+  box-shadow: 0 5px 18px #ffd43b20;
+  transition: transform 180ms ease, background-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.primary-button:hover:not(:disabled),
+.apply-button:hover:not(:disabled) {
+  color: #080a0d;
+  background: var(--gold-bright);
+  box-shadow: 0 8px 25px #ffd43b35;
+  transform: translateY(-2px);
+}
+
+.secondary-button,
+.drive-toggle-button {
+  color: var(--white);
+  border: 1px solid #49515c;
+  background: #1a2028;
+  transition: transform 180ms ease, border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+.secondary-button:hover,
+.drive-toggle-button:hover:not(:disabled) {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: #20262e;
+  transform: translateY(-1px);
+}
+
+.drive-card {
+  position: relative;
+  overflow: hidden;
+  animation: card-enter 560ms cubic-bezier(.2,.75,.25,1) both;
+  transition: transform 200ms ease, border-color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.drive-card::before {
+  position: absolute;
+  top: 0;
+  right: 20px;
+  left: 20px;
+  height: 2px;
+  content: "";
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  opacity: .75;
+}
+
+.drive-card:nth-child(2),
+.stat-card:nth-child(2) { animation-delay: 70ms; }
+.drive-card:nth-child(3),
+.stat-card:nth-child(3) { animation-delay: 140ms; }
+.drive-card:nth-child(4),
+.stat-card:nth-child(4) { animation-delay: 210ms; }
+
+.drive-card:hover {
+  border-color: #8a752e;
+  box-shadow: 0 22px 55px #00000055, 0 0 0 1px #ffd43b18;
+  transform: translateY(-4px);
+}
+
+.application-row,
+.stat-card {
+  color: var(--text);
+  border: 1px solid #2a313b;
+  background: var(--panel-raised);
+}
+
+.application-row {
+  animation: card-enter 420ms ease-out both;
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+.application-row:hover {
+  border-color: #78672f;
+  background: #1b2026;
+}
+
+.stat-card {
+  transition: transform 180ms ease, border-color 180ms ease;
+}
+
+.stat-card:hover {
+  border-color: #8a752e;
+  transform: translateY(-3px);
+}
+
+.stat-card strong {
+  color: var(--gold);
+}
+
+.eligibility-badge,
+.application-status {
+  color: #f2f3f4;
+  border: 1px solid #414954;
+  background: #252b33;
+}
+
+.eligibility-badge.eligible {
+  color: #ffe36e;
+  border-color: #796529;
+  background: #292514;
+}
+
+.eligibility-badge.not-eligible {
+  color: #ffaaa5;
+  border-color: #75423f;
+  background: #2b1919;
+}
+
+.eligible-message,
+.pending-verification {
+  border: 1px solid #62552c;
+  background: #211e14;
+  color: #ffe36e;
+}
+
+.eligibility-reasons,
+.candidate-eligibility ul {
+  color: #ffaaa5;
+}
+
+.status-history {
+  color: var(--text);
+}
+
+.status-history summary:hover {
+  color: var(--gold-bright);
+}
+
+.status-history li span,
+.status-history li p {
+  color: var(--muted);
+}
+
+.withdraw-button {
+  border-color: #75423f;
+  color: #ffaaa5;
+  background: #211617;
+}
+
+.withdraw-button:hover:not(:disabled) {
+  background: #321c1b;
+}
+
+.error-message {
+  color: #ffaaa5;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+@keyframes page-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes card-enter {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 540px) {
+  .app-shell {
+    padding: 20px 14px;
+  }
+
+  .login-card,
+  .welcome-card,
+  .drive-form-card,
+  .applications-section {
+    border-radius: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
