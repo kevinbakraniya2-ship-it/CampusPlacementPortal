@@ -2,6 +2,13 @@
 
 A full-stack web app for managing campus job drives and student applications. Students can check drive eligibility and track their application progress. Placement coordinators can manage drives and review applicants.
 
+## Demo
+
+
+https://github.com/user-attachments/assets/012296d5-27ff-4cd3-938f-7bc06ba0e78f
+
+
+
 ## Main features
 
 ### Students
