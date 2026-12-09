@@ -5,7 +5,9 @@ A full-stack web app for managing campus job drives and student applications. St
 ## Demo
 
 
-https://github.com/user-attachments/assets/012296d5-27ff-4cd3-938f-7bc06ba0e78f
+
+https://github.com/user-attachments/assets/5e030f00-4432-411d-932f-0637dd1bb6e5
+
 
 
 
