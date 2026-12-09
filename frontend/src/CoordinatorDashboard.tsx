@@ -48,6 +48,19 @@ export function CoordinatorDashboard() {
     const [branchFilter, setBranchFilter] = useState("all");
     const [studentProfiles, setStudentProfiles] = useState<CoordinatorStudentProfile[]>([]);
     const [isUpdatingProfile, setIsUpdatingProfile] = useState<number | null>(null);
+    const [isDriveFormOpen, setIsDriveFormOpen] = useState(false);
+
+    function resetDriveForm() {
+        setEditingDriveId(null);
+        setCompanyName("");
+        setRoleTitle("");
+        setDescription("");
+        setMinimumCgpa("7.00");
+        setBranches("");
+        setGraduationYears("");
+        setMaxBacklogs("0");
+        setDeadline("");
+    }
 
     const branchOptions = Array.from(
         new Set(applications.map((application) => application.student_branch)),
@@ -292,15 +305,8 @@ export function CoordinatorDashboard() {
                             new Date(b.application_deadline).getTime(),
                     ),
             );
-            setEditingDriveId(null);
-            setCompanyName("");
-            setRoleTitle("");
-            setDescription("");
-            setMinimumCgpa("7.00");
-            setBranches("");
-            setGraduationYears("");
-            setMaxBacklogs("0");
-            setDeadline("");
+            resetDriveForm();
+            setIsDriveFormOpen(false);
             setMessage(
                 editingDriveId === null
                     ? "Drive created successfully."
@@ -319,13 +325,44 @@ export function CoordinatorDashboard() {
 
     return (
         <section className="coordinator-dashboard">
-            <div className="section-heading">
+            <div className="section-heading coordinator-heading-row">
                 <div>
                     <p className="eyebrow">Coordinator workspace</p>
                     <h2>Manage placement drives</h2>
                     <p>Create a drive and set its eligibility rules.</p>
                 </div>
+                <button
+                    type="button"
+                    className="primary-button drive-form-trigger"
+                    onClick={() => {
+                        resetDriveForm();
+                        setIsDriveFormOpen(true);
+                    }}
+                >
+                    + Drive Form
+                </button>
             </div>
+
+            <section className="dashboard-stats">
+                <article className="stat-card">
+                    <span>Total drives</span>
+                    <strong>{drives.length}</strong>
+                </article>
+                <article className="stat-card">
+                    <span>Open drives</span>
+                    <strong>{drives.filter((drive) => drive.is_open).length}</strong>
+                </article>
+                <article className="stat-card">
+                    <span>Applications</span>
+                    <strong>{applications.length}</strong>
+                </article>
+                <article className="stat-card">
+                    <span>Offers</span>
+                    <strong>
+                        {applications.filter((application) => application.status === "offer").length}
+                    </strong>
+                </article>
+            </section>
 
             {error && <p className="error-message" role="alert">{error}</p>}
             {message && <p className="eligible-message" role="status">{message}</p>}
@@ -380,30 +417,35 @@ export function CoordinatorDashboard() {
                 </div>
             </section>
 
-            <section className="drive-form-card">
-                <h3>{editingDriveId === null ? "Create a drive" : "Edit drive"}</h3>
-
-
-                <section className="dashboard-stats">
-                    <article className="stat-card">
-                        <span>Total drives</span>
-                        <strong>{drives.length}</strong>
-                    </article>
-                    <article className="stat-card">
-                        <span>Open drives</span>
-                        <strong>{drives.filter((drive) => drive.is_open).length}</strong>
-                    </article>
-                    <article className="stat-card">
-                        <span>Applications</span>
-                        <strong>{applications.length}</strong>
-                    </article>
-                    <article className="stat-card">
-                        <span>Offers</span>
-                        <strong>
-                            {applications.filter((application) => application.status === "offer").length}
-                        </strong>
-                    </article>
-                </section>
+            {isDriveFormOpen && (
+                <div
+                    className="drive-modal-backdrop"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="drive-form-title"
+                    onClick={(event) => {
+                        if (event.target === event.currentTarget) {
+                            setIsDriveFormOpen(false);
+                            resetDriveForm();
+                        }
+                    }}
+                >
+                    <section className="drive-form-card drive-modal-card">
+                        <div className="drive-modal-header">
+                            <h3 id="drive-form-title">
+                                {editingDriveId === null ? "Create a drive" : "Edit drive"}
+                            </h3>
+                            <button
+                                type="button"
+                                className="secondary-button"
+                                onClick={() => {
+                                    setIsDriveFormOpen(false);
+                                    resetDriveForm();
+                                }}
+                            >
+                                Close
+                            </button>
+                        </div>
 
 
                 <form id="drive-form" onSubmit={handleCreateDrive}>
@@ -490,7 +532,9 @@ export function CoordinatorDashboard() {
                                 : "Save changes"}
                     </button>
                 </form>
-            </section>
+                    </section>
+                </div>
+            )}
 
             <section className="coordinator-drive-list">
                 <h3>Current drives</h3>
@@ -503,8 +547,21 @@ export function CoordinatorDashboard() {
                 <div className="drive-grid">
                     {drives.map((drive) => (
                         <article className="drive-card" key={drive.id}>
-                            <p className="eyebrow">{drive.company_name}</p>
-                            <h3>{drive.role_title}</h3>
+                            <div className="drive-card-heading">
+                                <div>
+                                    <p className="eyebrow">{drive.company_name}</p>
+                                    <h3>{drive.role_title}</h3>
+                                </div>
+                                <span
+                                    className={
+                                        drive.is_open
+                                            ? "eligibility-badge eligible"
+                                            : "eligibility-badge not-eligible"
+                                    }
+                                >
+                                    {drive.is_open ? "Open" : "Closed"}
+                                </span>
+                            </div>
                             {drive.description && <p>{drive.description}</p>}
                             <p className="drive-criteria">
                                 Minimum CGPA {drive.minimum_cgpa} · Up to{" "}
@@ -530,56 +587,44 @@ export function CoordinatorDashboard() {
                                 ).length}
                             </p>
 
-                            <span
-                                className={
-                                    drive.is_open
-                                        ? "eligibility-badge eligible"
-                                        : "eligibility-badge not-eligible"
-                                }
-                            >
-                                {drive.is_open ? "Open" : "Closed"}
-                            </span>
+                            <div className="drive-card-actions">
+                                <button
+                                    type="button"
+                                    className="drive-toggle-button"
+                                    disabled={isUpdatingDrive === drive.id}
+                                    onClick={() => void handleDriveOpenToggle(drive)}
+                                >
+                                    {isUpdatingDrive === drive.id
+                                        ? "Updating…"
+                                        : drive.is_open
+                                            ? "Close drive"
+                                            : "Reopen drive"}
+                                </button>
 
-                            <button
-                                type="button"
-                                className="drive-toggle-button"
-                                disabled={isUpdatingDrive === drive.id}
-                                onClick={() => void handleDriveOpenToggle(drive)}
-                            >
-                                {isUpdatingDrive === drive.id
-                                    ? "Updating…"
-                                    : drive.is_open
-                                        ? "Close drive"
-                                        : "Reopen drive"}
-                            </button>
+                                <button
+                                    type="button"
+                                    className="drive-toggle-button"
+                                    onClick={() => {
+                                        setEditingDriveId(drive.id);
+                                        setCompanyName(drive.company_name);
+                                        setRoleTitle(drive.role_title);
+                                        setDescription(drive.description);
+                                        setMinimumCgpa(drive.minimum_cgpa);
+                                        setBranches(drive.eligible_branches.join(", "));
+                                        setGraduationYears(drive.eligible_graduation_years.join(", "));
+                                        setMaxBacklogs(String(drive.max_active_backlogs));
 
-                            <button
-                                type="button"
-                                className="drive-toggle-button"
-                                onClick={() => {
-                                    setEditingDriveId(drive.id);
-                                    setCompanyName(drive.company_name);
-                                    setRoleTitle(drive.role_title);
-                                    setDescription(drive.description);
-                                    setMinimumCgpa(drive.minimum_cgpa);
-                                    setBranches(drive.eligible_branches.join(", "));
-                                    setGraduationYears(drive.eligible_graduation_years.join(", "));
-                                    setMaxBacklogs(String(drive.max_active_backlogs));
-
-                                    const localDeadline = new Date(drive.application_deadline);
-                                    localDeadline.setMinutes(
-                                        localDeadline.getMinutes() - localDeadline.getTimezoneOffset(),
-                                    );
-                                    setDeadline(localDeadline.toISOString().slice(0, 16));
-
-                                    document.getElementById("drive-form")?.scrollIntoView({
-                                        behavior: "smooth",
-                                        block: "start",
-                                    });
-                                }}
-                            >
-                                Edit drive
-                            </button>
+                                        const localDeadline = new Date(drive.application_deadline);
+                                        localDeadline.setMinutes(
+                                            localDeadline.getMinutes() - localDeadline.getTimezoneOffset(),
+                                        );
+                                        setDeadline(localDeadline.toISOString().slice(0, 16));
+                                        setIsDriveFormOpen(true);
+                                    }}
+                                >
+                                    Edit drive
+                                </button>
+                            </div>
                         </article>
                     ))}
                 </div>
