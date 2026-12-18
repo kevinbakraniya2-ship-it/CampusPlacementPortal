@@ -1,47 +1,55 @@
 # Campus Placement Portal
 
-A full-stack web app for managing campus job drives and student applications. Students can check drive eligibility and track their application progress. Placement coordinators can manage drives and review applicants.
+A full-stack web application for managing campus job drives, student eligibility verification, and application tracking with role-based access control.
+
+[![Checks](https://github.com/kevinbakraniya2-ship-it/CampusPlacementPortal/actions/workflows/checks.yml/badge.svg)](https://github.com/kevinbakraniya2-ship-it/CampusPlacementPortal/actions)
+![React](https://img.shields.io/badge/React-TypeScript-61DAFB?style=flat-square&logo=react&logoColor=black)
+![Django](https://img.shields.io/badge/Django-REST_Framework-092E20?style=flat-square&logo=django)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-4169E1?style=flat-square&logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white)
+
+---
 
 ## Demo
 
-
-
 https://github.com/user-attachments/assets/5e030f00-4432-411d-932f-0637dd1bb6e5
 
+---
 
-
-
-## Main features
+## Main Features
 
 ### Students
-- Sign in with a student account.
-- Browse job drives and see why they are eligible or ineligible.
-- Apply to an eligible drive or withdraw an application.
-- Follow application status and its history.
+- Sign in with role-based token authentication.
+- Browse job drives with server-side academic eligibility checks and clear ineligibility reasons.
+- Apply to eligible drives or withdraw existing applications.
+- Track application status updates and full status history logs.
 
-### Placement coordinators
+### Placement Coordinators
 - Create, edit, open, and close job drives.
-- Review applicants and filter by drive, status, and student branch.
-- Update applications through the status pipeline.
-- Add a note to a status change; changes are recorded in application history.
+- Review and verify student profiles in the verification queue.
+- Filter applicants by drive, status, and student branch, and export filtered lists as CSV.
+- Update application statuses with audit notes recorded in application history.
 
-### Project foundations
-- Role-based API permissions.
-- PostgreSQL database.
-- Docker Compose setup for the full app.
-- Backend tests, frontend production build, and GitHub Actions checks.
+### Engineering & Testing
+- Role-based API permissions (`Student` and `Placement Coordinator`).
+- PostgreSQL persistence with Docker Compose orchestration.
+- **39 passing backend API tests**, frontend production build checks, and **GitHub Actions CI**.
 
-## Demo walkthrough
+---
 
-Use fictional accounts and student details for a safe demo.
+## Demo Walkthrough
 
-1. Sign in as a coordinator and create a job drive.
-2. Review the student profile verification queue and verify a synthetic profile.
-3. Sign in as that student and check drive eligibility and its reasons.
-4. Apply to an eligible drive and review its status/history.
-5. Sign in as coordinator to filter applicants, update a status, and export the filtered list as CSV.
+Use fictional accounts and synthetic student details for a safe demo:
 
-## Application flow
+1. Sign in as a **Placement Coordinator** and create a job drive.
+2. Review the student profile verification queue and verify a synthetic student profile.
+3. Sign in as that **Student** and inspect drive eligibility and its reasons.
+4. Apply to an eligible drive and view its status/history.
+5. Sign in as **Coordinator** to filter applicants, update a status with a note, and export the filtered list as CSV.
+
+---
+
+## Application Flow
 
 ```mermaid
 flowchart TD
@@ -58,7 +66,7 @@ flowchart TD
     K --> H
 ```
 
-## System overview
+## System Overview
 
 ```mermaid
 flowchart LR
@@ -73,72 +81,71 @@ flowchart LR
     H --> D
 ```
 
-## Technology
+---
 
-- **Frontend:** React, TypeScript, Vite
-- **Backend:** Python, Django REST Framework
-- **Database:** PostgreSQL
-- **Local environment:** Docker Compose
-- **Automation:** GitHub Actions
+## Tech Stack
 
-## Run locally on Windows
+| Layer | Technology |
+| --- | --- |
+| Frontend | React, TypeScript, Vite |
+| Backend | Python, Django REST Framework |
+| Database | PostgreSQL |
+| Containerization | Docker, Docker Compose |
+| CI/CD | GitHub Actions |
 
-You need Git and Docker Desktop installed and running.
+---
 
-1. Clone the repository and enter its folder:
+## Run Locally on Windows
 
+Prerequisites: **Git** and **Docker Desktop** installed and running.
+
+1. **Clone the repository:**
    ```cmd
    git clone https://github.com/kevinbakraniya2-ship-it/CampusPlacementPortal.git
    cd CampusPlacementPortal
    ```
 
-2. Make a private local settings file:
-
+2. **Create your local environment file:**
    ```cmd
    copy .env.example .env
    ```
+   > Keep `.env` local; do not commit it or share secret values.
 
-   Keep `.env` on your computer. Do not commit it or share its secret values.
-
-3. Build and start the app:
-
+3. **Build and start the services:**
    ```cmd
    docker compose up --build -d
    ```
 
-4. Create the database tables:
-
+4. **Run database migrations:**
    ```cmd
    docker compose exec backend python manage.py migrate
    ```
 
-5. Create a Django admin account:
-
+5. **Create a Django admin account:**
    ```cmd
    docker compose exec backend python manage.py createsuperuser
    ```
 
-6. Open the app:
+6. **Open the application:**
+   - **Frontend:** http://127.0.0.1:5173/
+   - **Django Admin:** http://127.0.0.1:8000/admin/
+   - **API Health:** http://127.0.0.1:8000/api/health/
 
-   - Frontend: <http://127.0.0.1:5173/>
-   - Django admin: <http://127.0.0.1:8000/admin/>
-   - API health: <http://127.0.0.1:8000/api/health/>
+---
 
-## Create demo accounts
+## Create Demo Accounts
 
-Use fictional demo details only.
+Use fictional demo details only (no shared demo passwords are included):
 
-1. Sign in to Django admin with the admin account you created.
-2. Under **Groups**, create groups named `Student` and `Placement Coordinator`.
-3. Create a coordinator user and add it to `Placement Coordinator`.
-4. Create a student user, add it to `Student`, and create that user's **Student profile** with synthetic branch, graduation year, CGPA, and backlog values.
-5. Sign in to the portal with either account. Coordinators can create a drive from their dashboard.
+1. Sign in to Django Admin (`/admin/`).
+2. Under **Groups**, create `Student` and `Placement Coordinator`.
+3. Create a coordinator user and assign it to `Placement Coordinator`.
+4. Create a student user, assign it to `Student`, and create their **Student profile** with synthetic branch, graduation year, CGPA, and backlog values.
+5. Sign in to the frontend portal with either account.
 
-The portal does not include shared demo passwords. Create your own local accounts.
+---
 
-## Run checks
-
-From the project root, run:
+## Run Checks & Tests
 
 ```cmd
 docker compose exec backend python manage.py check
@@ -146,22 +153,29 @@ docker compose exec backend python manage.py test api
 docker compose exec frontend npm run build
 ```
 
-GitHub Actions runs backend checks/tests and the frontend build for pushes and pull requests.
+GitHub Actions automatically runs backend checks/tests (39 API tests) and the frontend production build on pushes and pull requests.
 
-## Development setup note
+---
 
-The included Docker Compose setup is for local development and demos. It runs Django's development server and Vite's development server; it is not a production deployment configuration. A public deployment needs production server settings, HTTPS, and deployment-specific secrets.
-
-## Project structure
+## Project Structure
 
 - `backend/api/` — data models, eligibility rules, API endpoints, permissions, and backend tests.
 - `backend/config/` — Django project settings and URL configuration.
 - `frontend/src/` — React pages, dashboard components, and API client.
 - `.github/workflows/` — automated GitHub Actions checks.
-- `docker-compose.yml` — starts PostgreSQL, Django API, and the frontend together.
+- `docker-compose.yml` — orchestrates PostgreSQL, Django API, and the React frontend.
 
-## Privacy and scope
+---
 
-Use synthetic student data in demos. Do not commit real student information, passwords, secret keys, or personal resumes to this public repository.
+## Notes & Scope
 
-Resume-to-job skill matching is not part of this MVP. It is a possible later feature and will not automatically reject candidates.
+- **Development setup:** The included Docker Compose configuration runs Django and Vite development servers for local demos; production deployment requires production WSGI/ASGI settings, HTTPS, and managed secrets.
+- **Privacy:** Use synthetic student data in demos. Do not commit real student details, passwords, or personal resumes.
+
+---
+
+## Author
+
+**Kevinkumar Bakraniya**
+- GitHub: [@kevinbakraniya2-ship-it](https://github.com/kevinbakraniya2-ship-it)
+- LinkedIn: [linkedin.com/in/kevin-bakraniya](https://www.linkedin.com/in/kevin-bakraniya/)
